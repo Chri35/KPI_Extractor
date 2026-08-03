@@ -1,0 +1,15 @@
+# Secrets — never commit API keys
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated output
+output_csvs/
+
+# Input reports (link to public sources in the README instead)
+pdfs/*.pdf
+.DS_Store
