@@ -35,8 +35,8 @@ single number, the identities stop adding up and the record gets flagged.
 ## Quick start
 
 ```bash
-git clone <this repo>
-cd kpi-extractor
+git clone https://github.com/Chri35/KPI_Extractor.git
+cd KPI_Extractor
 pip install -r requirements.txt
 
 cp .env.example .env        # then add your Google AI Studio API key
@@ -50,11 +50,19 @@ python validate_kpis.py     # deterministic math check → validation_report.txt
 
 ## Example output
 
-`output_csvs/all_financial_kpis_master.csv`:
+Real run on the Lenzing Group Q1 2026 interim report
+(`output_csvs/all_financial_kpis_master.csv`, values in EUR millions):
 
-| company_name | quarter_year | revenue | ebitda | ebit | fcf | net_debt | validation_passed |
-|---|---|---|---|---|---|---|---|
-| OMV AG | Q3 2025 | 8123.0 | 1245.0 | 780.0 | 421.0 | 1316.0 | true |
+| company_name | quarter_year | revenue | ebitda | ebit | ocf | capex | fcf | net_debt | equity_ratio | validation_passed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LENZING GROUP | Q1 2026 | 615.7 | 116.3 | 40.1 | 94.6 | 28.4 | 33.8 | 1592.9 | 29.9 | false |
+
+Note that the audit did its job here: EBITDA − D&A ≈ EBIT passes
+(116.3 − 76.5 ≈ 40.1), but OCF − capex (66.2) does not match the
+reported FCF (33.8), so the record is flagged for manual review instead
+of being silently accepted — Lenzing's FCF definition includes further
+items (e.g. lease repayments), which is exactly the kind of
+definitional mismatch a human should look at.
 
 ## Why two validation layers?
 
