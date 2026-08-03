@@ -8,6 +8,10 @@ tables, and copy-pasting them into spreadsheets.
 The core idea: **let AI extract, but never trust it blindly.** Every number
 passes through two independent layers of validation.
 
+> **Note:** the project itself is completed — the scripts in this repo
+> are an intermediate development snapshot of the pipeline, published to
+> show the approach and how it evolved.
+
 ## Architecture
 
 ```
@@ -71,15 +75,15 @@ catches most of it, but it is still an LLM judging an LLM. The second
 layer (`validate_kpis.py`) is pure arithmetic — pandas, no API calls —
 and acts as the final, deterministic gate before anyone uses the data.
 
-## What I'd do differently / next steps
+## What I'd do differently
 
-- **Table-aware extraction**: parse tables structurally (pdfplumber
-  `extract_tables` / camelot) instead of flat text, and let the LLM work
-  on structured input.
-- **Batch cost control**: chunk long reports and only send relevant
-  sections (P&L, cash flow, balance sheet) to the model.
-- **n8n orchestration**: trigger the pipeline automatically when a new
-  report lands in a watched folder / inbox, and post results to Slack.
-- **Evaluation set**: a small labelled ground-truth set of reports to
-  measure extraction accuracy per KPI over time.
-- **Unit tests** for the validation rules.
+- **Rework the validation logic**: the current audit rules flag almost
+  every report. Companies define KPIs like free cash flow differently
+  (lease repayments, interest, adjustments), so the strict identities
+  OCF − capex ≈ FCF and EBITDA − D&A ≈ EBIT rarely hold exactly. I would
+  make the checks definition-aware — per-company KPI mappings and
+  calibrated tolerances — so the audit separates real extraction errors
+  from mere definitional differences instead of flagging both.
+- **PDF report as output**: instead of raw CSVs, generate a formatted
+  PDF report per company that presents the extracted KPIs as a clean
+  table, ready to share with stakeholders.
